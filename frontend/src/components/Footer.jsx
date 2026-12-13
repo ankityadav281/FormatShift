@@ -1,77 +1,48 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeftRight, ShieldCheck, Lock, Zap } from 'lucide-react';
+import { ArrowLeftRight } from 'lucide-react';
 
-export default function Footer() {
+export default function Footer({ onOpenRecent }) {
   return (
     <footer className="footer">
       <div className="container">
-        <div className="footer-grid">
-          {/* Brand Col */}
+        <div className="footer-top">
           <div className="footer-brand">
             <Link to="/" className="brand-logo">
-              <div className="logo-icon-wrapper">
-                <ArrowLeftRight size={20} />
-              </div>
-              <span className="logo-text">
-                <span className="logo-text-dark">Format</span>
-                <span className="logo-text-accent">Shift</span>
+              <span className="brand-mark" aria-hidden="true">
+                <ArrowLeftRight size={15} />
+              </span>
+              <span>
+                Format<span className="brand-name-accent">Shift</span>
               </span>
             </Link>
-            <p>
-              Universal high-performance file conversion platform. Convert documents, images,
-              spreadsheets, audio, and video securely without requiring an account.
+            <p className="footer-tagline">
+              Anonymous, privacy-first universal file conversion utility. No accounts, no tracking, 60-minute automatic deletion.
             </p>
-            <div className="footer-badge">
-              <ShieldCheck size={16} /> 100% Anonymous & Private
-            </div>
           </div>
 
-          {/* Quick Tools */}
-          <div>
-            <h4 className="footer-heading">Conversion Tools</h4>
-            <ul className="footer-links">
-              <li><Link to="/converters">Document Converter</Link></li>
-              <li><Link to="/converters">Image Converter</Link></li>
-              <li><Link to="/converters">Spreadsheet Converter</Link></li>
-              <li><Link to="/converters">Audio & Video Tools</Link></li>
-              <li><Link to="/converters">Archive & Compression</Link></li>
-            </ul>
-          </div>
-
-          {/* Navigation */}
-          <div>
-            <h4 className="footer-heading">Navigation</h4>
-            <ul className="footer-links">
-              <li><Link to="/">Home</Link></li>
-              <li><Link to="/converters">All Converters</Link></li>
-              <li><a href="/#how-it-works">How It Works</a></li>
-              <li><a href="/#features">Features</a></li>
-              <li><a href="/#faq">FAQ</a></li>
-              <li><Link to="/history">Recent Conversions</Link></li>
-            </ul>
-          </div>
-
-          {/* Trust & Privacy */}
-          <div>
-            <h4 className="footer-heading">Privacy & Security</h4>
-            <ul className="footer-links">
-              <li><Link to="/privacy">Privacy Policy</Link></li>
-              <li><span className="footer-security-item"><Lock size={14} /> No Account Required</span></li>
-              <li><span className="footer-security-item"><Lock size={14} /> Auto-Deletion in 60 Mins</span></li>
-              <li><span className="footer-security-item"><Lock size={14} /> Private Isolated Storage</span></li>
-            </ul>
-          </div>
+          <nav className="footer-nav" aria-label="Footer navigation">
+            <Link to="/">Convert</Link>
+            <Link to="/converters">Supported Formats</Link>
+            {onOpenRecent ? (
+              <button type="button" onClick={onOpenRecent}>
+                Recent Conversions
+              </button>
+            ) : (
+              <Link to="/history">Recent Conversions</Link>
+            )}
+            <Link to="/privacy">Privacy Policy</Link>
+          </nav>
         </div>
 
         <div className="footer-bottom">
-          <p>© {new Date().getFullYear()} FormatShift. All rights reserved.</p>
-          <div className="footer-bottom-links">
-            <Link to="/privacy">Privacy Notice</Link>
-            <span>•</span>
-            <span>Zero Tracking</span>
-            <span>•</span>
-            <span>No Cookies Required</span>
+          <span>© {new Date().getFullYear()} FormatShift</span>
+          <div className="footer-meta-pills">
+            <span>ZERO_ACCOUNT</span>
+            <span>·</span>
+            <span>60M_RETENTION</span>
+            <span>·</span>
+            <span>UUID_ISOLATED</span>
           </div>
         </div>
       </div>

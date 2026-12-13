@@ -3,6 +3,8 @@ import { AlertCircle, RotateCcw } from 'lucide-react';
 
 export default function ConversionProgress({
   statusMessage = 'Converting your file...',
+  uploadProgress = null,
+  isUploading = false,
   errorMessage = null,
   onRetry = null
 }) {
@@ -10,36 +12,49 @@ export default function ConversionProgress({
     <div className="progress-card">
       {errorMessage ? (
         <>
-          <div className="badge badge-danger" style={{ padding: '0.5rem 1rem', fontSize: '0.9rem' }}>
-            <AlertCircle size={20} /> Conversion Failed
-          </div>
-          <div className="alert alert-danger" style={{ maxWidth: '500px', margin: '0 auto' }}>
+          <span className="badge badge-danger">
+            <AlertCircle size={13} />
+            <span>Conversion Failed</span>
+          </span>
+          <div className="alert alert-danger" role="alert" style={{ maxWidth: '480px', width: '100%' }}>
             <span>{errorMessage}</span>
           </div>
           {onRetry && (
             <button type="button" className="btn btn-secondary btn-sm" onClick={onRetry}>
-              <RotateCcw size={16} /> Try Again
+              <RotateCcw size={14} />
+              <span>Try Again</span>
             </button>
           )}
         </>
       ) : (
         <>
-          <div className="spinner" />
+          <div className="spinner" aria-hidden="true" />
           <div>
-            <h4 style={{ fontSize: '1.2rem', fontWeight: '700', marginBottom: '0.35rem' }}>
-              Processing Conversion
-            </h4>
-            <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>
-              {statusMessage}
-            </p>
+            <h3 className="progress-title">
+              {isUploading ? 'Uploading & Validating' : 'Processing Conversion'}
+            </h3>
+            <p className="progress-subtitle">{statusMessage}</p>
           </div>
-          <div className="indeterminate-bar" />
-          <span style={{ fontSize: '0.8rem', color: 'var(--text-light)' }}>
-            Please wait while our server processes your file...
-          </span>
+
+          {isUploading && typeof uploadProgress === 'number' ? (
+            <>
+              <div className="progress-track" role="progressbar" aria-valuenow={uploadProgress} aria-valuemin={0} aria-valuemax={100}>
+                <div className="progress-fill" style={{ width: `${uploadProgress}%` }} />
+              </div>
+              <span className="mono" style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
+                {uploadProgress}% uploaded
+              </span>
+            </>
+          ) : (
+            <>
+              <div className="indeterminate-bar" />
+              <span className="mono" style={{ fontSize: '11.5px', color: 'var(--text-muted)' }}>
+                Executing in isolated per-job workspace...
+              </span>
+            </>
+          )}
         </>
       )}
     </div>
   );
 }
-

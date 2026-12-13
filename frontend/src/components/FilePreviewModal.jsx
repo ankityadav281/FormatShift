@@ -1,5 +1,15 @@
 import React, { useEffect, useState } from 'react';
-import { X, ExternalLink, Download, FileText, Music, Video, FileArchive, FileSpreadsheet, Eye, AlertCircle, RefreshCw } from 'lucide-react';
+import {
+  AlertCircle,
+  Download,
+  ExternalLink,
+  Eye,
+  FileArchive,
+  FileSpreadsheet,
+  FileText,
+  Music,
+  X
+} from 'lucide-react';
 import { conversionService } from '../services/api';
 
 export default function FilePreviewModal({ isOpen, onClose, fileData }) {
@@ -14,7 +24,7 @@ export default function FilePreviewModal({ isOpen, onClose, fileData }) {
   const fmt = (targetFormat || '').toLowerCase().replace('.', '');
 
   const isPdf = fmt === 'pdf';
-  const isImage = ['png', 'jpg', 'jpeg', 'webp', 'gif', 'svg', 'bmp', 'tiff', 'ico'].includes(fmt);
+  const isImage = ['png', 'jpg', 'jpeg', 'webp', 'gif', 'svg', 'bmp', 'tiff', 'avif', 'ico'].includes(fmt);
   const isAudio = ['mp3', 'wav', 'ogg', 'aac', 'flac', 'm4a'].includes(fmt);
   const isVideo = ['mp4', 'webm', 'mov', 'avi', 'mkv'].includes(fmt);
   const isText = ['txt', 'csv', 'json', 'xml', 'html', 'md', 'log'].includes(fmt);
@@ -63,118 +73,63 @@ export default function FilePreviewModal({ isOpen, onClose, fileData }) {
   }, [isOpen, id, viewUrl]);
 
   useEffect(() => {
+    if (!isOpen) return;
+
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') {
         onClose();
       }
     };
-    if (isOpen) {
-      document.body.style.overflow = 'hidden';
-      window.addEventListener('keydown', handleKeyDown);
-    } else {
-      document.body.style.overflow = 'unset';
-    }
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', handleKeyDown);
+
     return () => {
-      document.body.style.overflow = 'unset';
+      document.body.style.overflow = previousOverflow;
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [isOpen, onClose]);
 
   if (!isOpen || !fileData) return null;
 
+  const maxWidth = isPdf || isVideo ? '940px' : isImage ? '780px' : '700px';
+
   return (
-    <div
-      className="modal-overlay"
-      style={{
-        position: 'fixed',
-        inset: 0,
-        zIndex: 9999,
-        backgroundColor: 'rgba(15, 23, 42, 0.75)',
-        backdropFilter: 'blur(8px)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: '1.25rem'
-      }}
-      onClick={onClose}
-    >
+    <div className="modal-overlay" onClick={onClose} role="presentation">
       <div
         className="modal-card"
-        style={{
-          width: '100%',
-          maxWidth: isPdf || isVideo ? '960px' : isImage ? '800px' : '720px',
-          maxHeight: '90vh',
-          backgroundColor: '#ffffff',
-          borderRadius: '16px',
-          boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
-          display: 'flex',
-          flexDirection: 'column',
-          overflow: 'hidden'
-        }}
+        style={{ maxWidth }}
+        role="dialog"
+        aria-modal="true"
+        aria-label={`Preview ${filename}`}
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Modal Header */}
-        <div
-          style={{
-            padding: '1rem 1.5rem',
-            borderBottom: '1px solid var(--border)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: '1rem',
-            backgroundColor: '#ffffff'
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', minWidth: 0 }}>
-            <div
-              style={{
-                width: '38px',
-                height: '38px',
-                borderRadius: '10px',
-                backgroundColor: 'rgba(79, 70, 229, 0.1)',
-                color: 'var(--primary)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                flexShrink: 0
-              }}
-            >
-              <Eye size={20} />
+        <div className="modal-header">
+          <div className="modal-header-left">
+            <div className="modal-icon-box" aria-hidden="true">
+              <Eye size={16} />
             </div>
             <div style={{ minWidth: 0 }}>
-              <div
-                style={{
-                  fontWeight: '700',
-                  fontSize: '1.05rem',
-                  color: 'var(--text-main)',
-                  whiteSpace: 'nowrap',
-                  overflow: 'hidden',
-                  textOverflow: 'ellipsis'
-                }}
-                title={filename}
-              >
+              <div className="modal-title" title={filename}>
                 {filename}
               </div>
-              <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
-                <span className="badge badge-success" style={{ padding: '0.15rem 0.5rem', fontSize: '0.75rem' }}>
-                  .{fmt.toUpperCase()}
-                </span>
-                {originalFilename && <span>Converted from {originalFilename}</span>}
+              <div className="modal-meta">
+                <span className="badge badge-success">.{fmt.toUpperCase()}</span>
+                {originalFilename && <span>from {originalFilename}</span>}
               </div>
             </div>
           </div>
 
-          {/* Action buttons */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexShrink: 0 }}>
+          <div className="modal-header-actions">
             <a
               href={blobUrl || viewUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="btn btn-secondary btn-sm"
-              title="Open full preview in a new browser tab"
-              style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.825rem' }}
+              title="Open preview in new tab"
             >
-              <ExternalLink size={15} />
+              <ExternalLink size={13} />
               <span>New Tab</span>
             </a>
 
@@ -182,65 +137,46 @@ export default function FilePreviewModal({ isOpen, onClose, fileData }) {
               href={downloadUrl}
               download={filename}
               className="btn btn-primary btn-sm"
-              style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.825rem' }}
             >
-              <Download size={15} />
+              <Download size={13} />
               <span>Download</span>
             </a>
 
             <button
               type="button"
               onClick={onClose}
-              className="btn btn-secondary btn-sm"
-              style={{
-                padding: '0.4rem',
-                borderRadius: '8px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center'
-              }}
+              className="icon-btn"
               aria-label="Close Preview"
             >
-              <X size={18} />
+              <X size={15} />
             </button>
           </div>
         </div>
 
-        {/* Modal Content Preview Body */}
-        <div
-          style={{
-            flex: 1,
-            overflow: 'auto',
-            padding: isPdf ? '0.5rem' : '1.5rem',
-            backgroundColor: isPdf ? '#525659' : '#f8fafc',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            minHeight: '400px',
-            position: 'relative'
-          }}
-        >
+        <div className={`modal-body ${isPdf ? 'modal-body--pdf' : ''}`}>
           {loading && (
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '1rem', color: isPdf ? '#ffffff' : 'var(--text-muted)' }}>
-              <div className="spinner" style={{ borderColor: isPdf ? 'rgba(255,255,255,0.2)' : 'rgba(79, 70, 229, 0.2)', borderTopColor: isPdf ? '#ffffff' : 'var(--primary)' }} />
-              <span style={{ fontSize: '0.9rem', fontWeight: '500' }}>Preparing file preview...</span>
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px', color: 'var(--text-secondary)' }}>
+              <div className="spinner" />
+              <span className="mono" style={{ fontSize: '12px' }}>
+                Preparing file preview...
+              </span>
             </div>
           )}
 
           {!loading && loadError && (
-            <div style={{ padding: '2rem', textAlign: 'center', maxWidth: '420px', backgroundColor: '#ffffff', borderRadius: '12px', boxShadow: '0 4px 12px rgba(0,0,0,0.08)' }}>
-              <AlertCircle size={36} color="var(--danger)" style={{ margin: '0 auto 0.75rem' }} />
-              <h4 style={{ fontWeight: '700', marginBottom: '0.35rem', color: 'var(--text-main)' }}>Unable to render preview</h4>
-              <p style={{ fontSize: '0.875rem', color: 'var(--text-muted)', marginBottom: '1.25rem' }}>{loadError}</p>
-              <a href={downloadUrl} download={filename} className="btn btn-primary btn-md">
-                <Download size={16} /> Download File Directly
+            <div className="modal-fallback-card">
+              <AlertCircle size={28} style={{ color: 'var(--error)' }} />
+              <h4>Unable to render preview</h4>
+              <p>{loadError}</p>
+              <a href={downloadUrl} download={filename} className="btn btn-primary btn-sm">
+                <Download size={14} />
+                <span>Download File Directly</span>
               </a>
             </div>
           )}
 
           {!loading && !loadError && (
             <>
-              {/* PDF Viewer using Blob URL */}
               {isPdf && blobUrl && (
                 <iframe
                   src={`${blobUrl}#toolbar=1&navpanes=0`}
@@ -248,89 +184,55 @@ export default function FilePreviewModal({ isOpen, onClose, fileData }) {
                   style={{
                     width: '100%',
                     height: '68vh',
-                    border: 'none',
+                    border: '1px solid var(--border-primary)',
                     borderRadius: '8px',
                     backgroundColor: '#ffffff'
                   }}
                 />
               )}
 
-              {/* Image Viewer */}
               {isImage && blobUrl && (
-                <div style={{ textAlign: 'center', width: '100%', display: 'flex', justifyContent: 'center' }}>
-                  <img
-                    src={blobUrl}
-                    alt={filename}
-                    style={{
-                      maxWidth: '100%',
-                      maxHeight: '68vh',
-                      objectFit: 'contain',
-                      borderRadius: '8px',
-                      boxShadow: '0 8px 24px rgba(0,0,0,0.08)',
-                      backgroundColor: '#ffffff'
-                    }}
-                  />
-                </div>
+                <img
+                  src={blobUrl}
+                  alt={filename}
+                  style={{
+                    maxWidth: '100%',
+                    maxHeight: '68vh',
+                    objectFit: 'contain',
+                    borderRadius: '8px',
+                    border: '1px solid var(--border-primary)'
+                  }}
+                />
               )}
 
-              {/* Audio Player */}
               {isAudio && blobUrl && (
-                <div
-                  style={{
-                    padding: '2.5rem',
-                    backgroundColor: '#ffffff',
-                    borderRadius: '16px',
-                    textAlign: 'center',
-                    width: '100%',
-                    maxWidth: '480px',
-                    boxShadow: '0 8px 20px rgba(0,0,0,0.06)'
-                  }}
-                >
-                  <div
-                    style={{
-                      width: '64px',
-                      height: '64px',
-                      borderRadius: '50%',
-                      backgroundColor: 'rgba(79, 70, 229, 0.1)',
-                      color: 'var(--primary)',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      margin: '0 auto 1.25rem'
-                    }}
-                  >
-                    <Music size={32} />
+                <div className="modal-fallback-card" style={{ maxWidth: '460px' }}>
+                  <div className="modal-icon-box" style={{ width: '48px', height: '48px' }}>
+                    <Music size={22} />
                   </div>
-                  <h4 style={{ fontWeight: '700', marginBottom: '0.25rem' }}>{filename}</h4>
-                  <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem', marginBottom: '1.5rem' }}>
-                    Audio File Preview
-                  </p>
-                  <audio controls src={blobUrl} style={{ width: '100%' }} autoPlay>
+                  <h4>{filename}</h4>
+                  <p>Audio preview</p>
+                  <audio controls src={blobUrl} style={{ width: '100%' }}>
                     Your browser does not support the audio element.
                   </audio>
                 </div>
               )}
 
-              {/* Video Player */}
               {isVideo && blobUrl && (
-                <div style={{ width: '100%', display: 'flex', justifyContent: 'center' }}>
-                  <video
-                    controls
-                    src={blobUrl}
-                    style={{
-                      maxWidth: '100%',
-                      maxHeight: '68vh',
-                      borderRadius: '12px',
-                      boxShadow: '0 8px 24px rgba(0,0,0,0.15)',
-                      backgroundColor: '#000'
-                    }}
-                  >
-                    Your browser does not support the video element.
-                  </video>
-                </div>
+                <video
+                  controls
+                  src={blobUrl}
+                  style={{
+                    maxWidth: '100%',
+                    maxHeight: '68vh',
+                    borderRadius: '8px',
+                    backgroundColor: '#000'
+                  }}
+                >
+                  Your browser does not support the video element.
+                </video>
               )}
 
-              {/* Text / CSV Viewer */}
               {isText && blobUrl && (
                 <iframe
                   src={blobUrl}
@@ -338,63 +240,32 @@ export default function FilePreviewModal({ isOpen, onClose, fileData }) {
                   style={{
                     width: '100%',
                     height: '62vh',
-                    border: '1px solid var(--border)',
+                    border: '1px solid var(--border-primary)',
                     borderRadius: '8px',
-                    backgroundColor: '#ffffff',
-                    padding: '0.5rem'
+                    backgroundColor: '#ffffff'
                   }}
                 />
               )}
 
-              {/* Other Binary Formats (DOCX, XLSX, ZIP) */}
               {!isPdf && !isImage && !isAudio && !isVideo && !isText && (
-                <div
-                  style={{
-                    padding: '3rem 2rem',
-                    backgroundColor: '#ffffff',
-                    borderRadius: '16px',
-                    textAlign: 'center',
-                    maxWidth: '460px',
-                    width: '100%',
-                    boxShadow: '0 8px 24px rgba(0,0,0,0.06)'
-                  }}
-                >
-                  <div
-                    style={{
-                      width: '64px',
-                      height: '64px',
-                      borderRadius: '50%',
-                      backgroundColor: 'rgba(16, 185, 129, 0.1)',
-                      color: 'var(--success)',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      margin: '0 auto 1.25rem'
-                    }}
-                  >
+                <div className="modal-fallback-card">
+                  <div className="modal-icon-box" style={{ width: '48px', height: '48px' }}>
                     {fmt === 'docx' ? (
-                      <FileText size={32} />
+                      <FileText size={22} />
                     ) : fmt === 'xlsx' ? (
-                      <FileSpreadsheet size={32} />
+                      <FileSpreadsheet size={22} />
                     ) : (
-                      <FileArchive size={32} />
+                      <FileArchive size={22} />
                     )}
                   </div>
-                  <h3 style={{ fontSize: '1.25rem', fontWeight: '800', marginBottom: '0.4rem', color: 'var(--text-main)' }}>
-                    {filename}
-                  </h3>
-                  <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', lineHeight: '1.5', marginBottom: '1.75rem' }}>
-                    This is a binary format (<strong>.{fmt.toUpperCase()}</strong>). You can download and open it in its native application.
+                  <h3>{filename}</h3>
+                  <p>
+                    Binary format (<span className="mono">.{fmt.toUpperCase()}</span>). Download to open in its native application.
                   </p>
-                  <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'center' }}>
-                    <a
-                      href={blobUrl || downloadUrl}
-                      download={filename}
-                      className="btn btn-primary btn-md"
-                    >
-                      <Download size={16} /> Download File
-                    </a>
-                  </div>
+                  <a href={blobUrl || downloadUrl} download={filename} className="btn btn-primary btn-sm">
+                    <Download size={14} />
+                    <span>Download File</span>
+                  </a>
                 </div>
               )}
             </>

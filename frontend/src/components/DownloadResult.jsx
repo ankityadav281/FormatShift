@@ -1,14 +1,14 @@
 import React, { useState } from 'react';
-import { CheckCircle2, Download, RefreshCw, FileCheck, Eye, ShieldCheck } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Clock, Download, Eye, FileCheck, RefreshCw } from 'lucide-react';
 import { conversionService } from '../services/api';
 import FilePreviewModal from './FilePreviewModal';
 
 function formatBytes(bytes) {
-  if (!bytes || bytes === 0) return '0 Bytes';
+  if (!bytes || bytes === 0) return '0 B';
   const k = 1024;
-  const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+  const sizes = ['B', 'KB', 'MB', 'GB'];
   const i = Math.floor(Math.log(bytes) / Math.log(k));
-  return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+  return `${parseFloat((bytes / Math.pow(k, i)).toFixed(2))} ${sizes[i]}`;
 }
 
 export default function DownloadResult({ result, onConvertAnother }) {
@@ -22,104 +22,73 @@ export default function DownloadResult({ result, onConvertAnother }) {
   return (
     <div className="download-result-card">
       <div className="success-badge-icon">
-        <CheckCircle2 size={36} />
+        <CheckCircle2 size={22} />
       </div>
 
       <div>
-        <h3 style={{ fontSize: '1.4rem', fontWeight: '800', color: 'var(--text-main)', marginBottom: '0.35rem' }}>
-          Conversion Complete!
+        <h3 style={{ fontSize: '17px', fontWeight: 600, color: 'var(--text-primary)', marginBottom: '4px' }}>
+          Conversion Complete
         </h3>
-        <p style={{ color: 'var(--text-muted)', fontSize: '0.95rem' }}>
-          Your converted file has been safely generated and is ready for download.
+        <p style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>
+          Your converted output is ready to preview or download.
         </p>
       </div>
 
-      <div
-        style={{
-          width: '100%',
-          background: 'var(--bg-main)',
-          padding: '1.25rem',
-          borderRadius: 'var(--radius-md)',
-          border: '1px solid var(--border)',
-          textAlign: 'left'
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.75rem' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-            <FileCheck size={26} color="var(--success)" />
-            <div>
-              <div style={{ fontWeight: '700', fontSize: '1.05rem', color: 'var(--text-main)' }}>
-                {result.convertedFilename}
-              </div>
-              <div style={{ fontSize: '0.825rem', color: 'var(--text-muted)' }}>
-                Original: {result.originalFilename} ({formatBytes(result.inputSize)})
+      <div className="result-summary-box">
+        <div className="result-summary-top">
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
+            <FileCheck size={20} style={{ color: 'var(--success)', flexShrink: 0 }} />
+            <div style={{ minWidth: 0 }}>
+              <div className="result-file-title">{result.convertedFilename}</div>
+              <div className="result-file-origin">
+                Source: {result.originalFilename} ({formatBytes(result.inputSize)})
               </div>
             </div>
           </div>
-          <span className="badge badge-success">
-            {formatBytes(result.outputSize)}
-          </span>
+          <span className="badge badge-success">{formatBytes(result.outputSize)}</span>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.825rem', color: 'var(--text-muted)' }}>
-          <span className="badge badge-primary">.{result.sourceFormat?.toUpperCase()}</span>
-          <span>➔</span>
+        <div className="result-summary-meta">
+          <span className="badge badge-accent">.{result.sourceFormat?.toUpperCase()}</span>
+          <ArrowRight size={13} />
           <span className="badge badge-success">.{result.targetFormat?.toUpperCase()}</span>
-          <span style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-            <ShieldCheck size={14} color="var(--primary)" /> Auto-expires in 60 mins
+          <span style={{ marginLeft: 'auto', display: 'inline-flex', alignItems: 'center', gap: '5px', color: 'var(--text-muted)' }}>
+            <Clock size={12} />
+            <span>Auto-purged in 60 min</span>
           </span>
         </div>
       </div>
 
-      {/* Action Buttons */}
-      <div
-        className="download-actions"
-        style={{
-          display: 'flex',
-          flexWrap: 'wrap',
-          gap: '0.75rem',
-          justifyContent: 'center',
-          width: '100%'
-        }}
-      >
+      <div className="download-actions">
         <button
           type="button"
-          className="btn btn-secondary btn-lg"
+          className="btn btn-secondary"
           onClick={() => setPreviewOpen(true)}
-          style={{
-            gap: '0.6rem',
-            borderColor: 'var(--primary)',
-            color: 'var(--primary)',
-            backgroundColor: '#ffffff'
-          }}
           title="Preview the converted file before downloading"
         >
-          <Eye size={20} />
-          View Converted File
+          <Eye size={15} />
+          <span>Preview</span>
         </button>
 
         <a
           href={downloadUrl}
           download={result.convertedFilename}
-          className="btn btn-primary btn-lg"
-          style={{ gap: '0.6rem' }}
+          className="btn btn-primary"
         >
-          <Download size={20} />
-          Download File
+          <Download size={15} />
+          <span>Download File</span>
         </a>
 
         <button
           type="button"
-          className="btn btn-secondary btn-lg"
+          className="btn btn-ghost"
           onClick={onConvertAnother}
-          style={{ gap: '0.6rem' }}
         >
-          <RefreshCw size={18} />
-          Convert Another
+          <RefreshCw size={14} />
+          <span>Convert Another</span>
         </button>
       </div>
 
-      {/* Modal Preview */}
       <FilePreviewModal
         isOpen={previewOpen}
         onClose={() => setPreviewOpen(false)}

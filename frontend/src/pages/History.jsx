@@ -1,7 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Download, Trash2, Clock, AlertCircle, FileCheck, RefreshCw, Eye, ShieldCheck, ArrowRight } from 'lucide-react';
-import { sessionHistoryService, conversionService } from '../services/api';
+import { ArrowRight, Clock, Download, Eye, FileCheck, ShieldCheck, Trash2 } from 'lucide-react';
+import { conversionService, sessionHistoryService } from '../services/api';
 import FilePreviewModal from '../components/FilePreviewModal';
 
 function formatBytes(bytes) {
@@ -9,13 +9,13 @@ function formatBytes(bytes) {
   const k = 1024;
   const sizes = ['B', 'KB', 'MB', 'GB'];
   const i = Math.floor(Math.log(bytes) / Math.log(k));
-  return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+  return `${parseFloat((bytes / Math.pow(k, i)).toFixed(2))} ${sizes[i]}`;
 }
 
 function formatDate(isoString) {
   if (!isoString) return '-';
   const d = new Date(isoString);
-  return d.toLocaleDateString() + ' ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  return `${d.toLocaleDateString()} ${d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
 }
 
 export default function History() {
@@ -27,13 +27,9 @@ export default function History() {
   const loadHistory = async () => {
     setLoading(true);
     try {
-      // 1. Load browser-local session storage metadata
       const local = sessionHistoryService.getLocalHistory();
-
-      // 2. Fetch anonymous session conversions from backend API
       const serverData = await sessionHistoryService.getRecentFromServer();
 
-      // Merge and deduplicate by public ID
       const map = new Map();
       [...local, ...serverData].forEach((item) => {
         const key = item.publicConversionId || item.id;
@@ -70,9 +66,7 @@ export default function History() {
   const handleDeleteItem = async (id) => {
     try {
       await conversionService.deleteConversion(id);
-      // Remove from state
       setHistoryItems((prev) => prev.filter((item) => (item.publicConversionId || item.id) !== id));
-      // Remove from session storage
       const current = sessionHistoryService.getLocalHistory();
       const updated = current.filter((item) => (item.publicConversionId || item.id) !== id);
       sessionStorage.setItem('formatshift_history', JSON.stringify(updated));
@@ -81,7 +75,6 @@ export default function History() {
       setTimeout(() => setFeedbackMessage(null), 3000);
     } catch (err) {
       console.warn('Delete notice:', err.message);
-      // Remove from UI regardless
       setHistoryItems((prev) => prev.filter((item) => (item.publicConversionId || item.id) !== id));
     }
   };
@@ -102,55 +95,58 @@ export default function History() {
   };
 
   return (
-    <div className="history-page section-padded">
+    <div className="page-shell">
       <div className="container">
-        <div className="section-header" style={{ marginBottom: '2rem' }}>
+        <div className="section-head">
           <span className="section-eyebrow">BROWSER SESSION STORAGE</span>
           <h1 className="section-title">Recent Conversions</h1>
           <p className="section-subtitle">
-            Conversions performed during your current browser session. Files remain available for 60 minutes.
+            Conversions performed during your current browser session. Temporary files expire after 60 minutes.
           </p>
         </div>
 
-        {/* Privacy limitation notice card */}
         <div className="session-notice-card">
-          <ShieldCheck size={20} color="var(--primary)" />
-          <div>
-            <strong>Anonymous & Session-Scoped:</strong> This history is kept in your current browser session without any user account.
-            Files automatically expire and are purged from server disks 60 minutes after creation.
+          <div className="session-notice-text">
+            <ShieldCheck size={18} style={{ color: 'var(--accent-hover)', flexShrink: 0 }} />
+            <div>
+              <strong style={{ color: 'var(--text-primary)' }}>Anonymous & Session-Scoped:</strong>{' '}
+              Stored only for your current browser tab session. Server files are automatically purged after 60 minutes.
+            </div>
           </div>
+
           {historyItems.length > 0 && (
             <button
               type="button"
               className="btn btn-danger btn-sm"
               onClick={handleClearHistory}
-              style={{ marginLeft: 'auto', whiteSpace: 'nowrap' }}
             >
-              <Trash2 size={14} /> Clear History
+              <Trash2 size={13} />
+              <span>Clear History</span>
             </button>
           )}
         </div>
 
         {feedbackMessage && (
-          <div className="alert alert-success" role="alert" style={{ marginBottom: '1.5rem' }}>
-            <FileCheck size={18} />
+          <div className="alert alert-success" role="alert" style={{ marginBottom: '16px' }}>
+            <FileCheck size={16} />
             <span>{feedbackMessage}</span>
           </div>
         )}
 
         {loading ? (
-          <div style={{ display: 'flex', justifyContent: 'center', padding: '4rem 0' }}>
+          <div style={{ display: 'flex', justifyContent: 'center', padding: '56px 0' }}>
             <div className="spinner" />
           </div>
         ) : historyItems.length === 0 ? (
           <div className="empty-history-card">
-            <Clock size={48} color="var(--text-light)" />
+            <Clock size={32} style={{ color: 'var(--text-muted)' }} />
             <h3>No recent conversions found</h3>
             <p>
               Files converted in your current browser session will appear here for up to 60 minutes.
             </p>
-            <Link to="/" className="btn btn-primary btn-md">
-              Start a New Conversion <ArrowRight size={16} />
+            <Link to="/" className="btn btn-primary btn-sm">
+              <span>Start a New Conversion</span>
+              <ArrowRight size={14} />
             </Link>
           </div>
         ) : (
@@ -158,11 +154,11 @@ export default function History() {
             <table className="history-table">
               <thead>
                 <tr>
-                  <th>Original File</th>
+                  <th>File</th>
                   <th>Route</th>
                   <th>Status</th>
                   <th>Output Size</th>
-                  <th>Created At</th>
+                  <th>Created</th>
                   <th style={{ textAlign: 'right' }}>Actions</th>
                 </tr>
               </thead>
@@ -175,32 +171,34 @@ export default function History() {
                   return (
                     <tr key={publicId}>
                       <td>
-                        <div style={{ fontWeight: '600', color: 'var(--text-main)' }}>
+                        <div style={{ fontWeight: 500, color: 'var(--text-primary)' }}>
                           {item.convertedFilename || item.originalFilename}
                         </div>
-                        <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                          Source: {item.originalFilename} ({formatBytes(item.inputSize)})
+                        <div className="mono" style={{ fontSize: '11.5px', color: 'var(--text-muted)' }}>
+                          {item.originalFilename} ({formatBytes(item.inputSize)})
                         </div>
                       </td>
                       <td>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-                          <span className="badge badge-primary">.{item.sourceFormat?.toUpperCase()}</span>
-                          <span>➔</span>
+                        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                          <span className="badge badge-accent">.{item.sourceFormat?.toUpperCase()}</span>
+                          <ArrowRight size={12} style={{ color: 'var(--text-muted)' }} />
                           <span className="badge badge-success">.{item.targetFormat?.toUpperCase()}</span>
                         </div>
                       </td>
                       <td>{renderStatusBadge(item.status)}</td>
-                      <td>{item.outputSize ? formatBytes(item.outputSize) : '-'}</td>
-                      <td style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
+                      <td className="mono" style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>
+                        {item.outputSize ? formatBytes(item.outputSize) : '-'}
+                      </td>
+                      <td className="mono" style={{ fontSize: '11.5px', color: 'var(--text-muted)' }}>
                         {formatDate(item.createdAt)}
                       </td>
                       <td style={{ textAlign: 'right' }}>
-                        <div style={{ display: 'inline-flex', gap: '0.5rem', alignItems: 'center' }}>
+                        <div style={{ display: 'inline-flex', gap: '6px', alignItems: 'center' }}>
                           {isCompleted && !isExpired && (
                             <>
                               <button
                                 type="button"
-                                className="btn btn-secondary btn-sm"
+                                className="icon-btn"
                                 onClick={() =>
                                   setPreviewTarget({
                                     id: publicId,
@@ -211,8 +209,9 @@ export default function History() {
                                   })
                                 }
                                 title="Preview converted file"
+                                aria-label={`Preview ${item.convertedFilename}`}
                               >
-                                <Eye size={15} />
+                                <Eye size={14} />
                               </button>
 
                               <a
@@ -221,19 +220,20 @@ export default function History() {
                                 className="btn btn-primary btn-sm"
                                 title="Download converted file"
                               >
-                                <Download size={15} /> Download
+                                <Download size={13} />
+                                <span>Download</span>
                               </a>
                             </>
                           )}
 
                           <button
                             type="button"
-                            className="btn btn-outline btn-sm"
+                            className="icon-btn"
                             onClick={() => handleDeleteItem(publicId)}
                             title="Delete this conversion record"
-                            style={{ color: 'var(--danger)', borderColor: '#fecaca' }}
+                            aria-label={`Delete ${item.convertedFilename || item.originalFilename}`}
                           >
-                            <Trash2 size={15} />
+                            <Trash2 size={14} />
                           </button>
                         </div>
                       </td>

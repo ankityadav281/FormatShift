@@ -1,11 +1,23 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="FormatShift — Universal file converter. Convert documents, images, spreadsheets, audio, video, and archives fast, securely, and easily." />
+    <meta name="description" content="FormatShift — Anonymous, privacy-first universal file conversion utility. Convert documents, images, spreadsheets, audio, video, and archives securely." />
+    <meta name="theme-color" content="#09090B" />
     <title>FormatShift — Universal File Converter</title>
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('formatshift_theme');
+          var theme = saved === 'light' || saved === 'dark' ? saved : 'dark';
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
