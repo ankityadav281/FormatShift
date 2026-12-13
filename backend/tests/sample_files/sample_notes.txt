@@ -1,0 +1,10 @@
+Convertify Universal File Converter
+
+Convertify supports seamless conversion between:
+- Images (JPG, PNG, WebP, AVIF, TIFF, GIF, SVG)
+- Documents (PDF, DOCX, TXT)
+- Spreadsheets (CSV, XLSX, JSON)
+- Audio & Video (MP4, MP3, WAV, OGG)
+- Archives (ZIP creation & extraction)
+
+All files are processed securely with automatic retention cleanup.
